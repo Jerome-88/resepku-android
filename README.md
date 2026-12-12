@@ -1,106 +1,73 @@
-# Food Classifier App
+# ResepKu
 
-Aplikasi Flutter untuk mengidentifikasi makanan dari foto menggunakan model
-machine learning on-device (TensorFlow Lite / LiteRT), dilengkapi halaman
-detail hasil prediksi dengan referensi resep dari MealDB API.
+Aplikasi Android (Java) untuk menyimpan resep makanan. Ketuk foto makanan
+untuk melihat resepnya, atau tambahkan foto dan resep buatan sendiri. Semua
+data disimpan secara lokal di SQLite.
 
 ## Fitur
 
-- **Pengambilan gambar** — foto langsung dari kamera atau pilih dari galeri
-  (`image_picker`), lalu dipotong (`image_cropper`) sebelum dianalisis.
-- **Klasifikasi ML on-device** — model `food_classifier.tflite` (AIY Vision
-  Classifier - Food V1, 2024 kelas) dijalankan lewat `tflite_flutter`.
-  Inferensi berjalan di background isolate (`IsolateInterpreter`) dan proses
-  decode/resize gambar berjalan lewat `compute()`, sehingga UI tidak freeze.
-- **Halaman prediksi** — menampilkan foto, nama makanan hasil deteksi,
-  confidence score, serta bahan & langkah masak dari MealDB API
-  (`search.php?s=`) berdasarkan nama makanan hasil inferensi.
+- **Galeri resep**: grid foto makanan dengan nama dan kategori, plus
+  pencarian berdasarkan nama, kategori, atau bahan.
+- **Cari resep online**: kalau menu yang dicari tidak ada di database,
+  aplikasi otomatis mencari di [TheMealDB](https://www.themealdb.com) dan
+  menampilkan hasilnya (tanpa gambar). Resep dari internet bisa dibuka lalu
+  disimpan ke ResepKu lewat tombol bookmark. Resep TheMealDB berbahasa
+  Inggris, jadi kata kunci bahasa Inggris (mis. "chicken", "rice") paling
+  banyak hasilnya.
+- **Detail resep**: ketuk foto untuk melihat deskripsi, daftar bahan, dan
+  langkah memasak yang bernomor.
+- **Tambah / ubah resep**: ambil foto dari kamera atau pilih dari galeri
+  (Photo Picker, tanpa izin penyimpanan), lalu isi nama, kategori,
+  deskripsi, bahan, dan langkah (satu per baris).
+- **Hapus resep**: data di database dan file fotonya ikut terhapus.
+- **Resep contoh**: 6 resep otomatis dimasukkan saat aplikasi pertama kali
+  dibuka.
+
+## Cara menjalankan
+
+1. Buka folder ini lewat Android Studio (**File > Open**).
+2. Tunggu Gradle sync selesai. `local.properties` akan dibuat otomatis oleh
+   Android Studio.
+3. Pilih emulator atau HP, lalu tekan **Run**.
+
+Dari terminal: `./gradlew assembleDebug` (APK ada di
+`app/build/outputs/apk/debug/`).
+
+Kebutuhan: Android Studio versi terbaru (AGP 9.5, Gradle 9.6), compileSdk
+36, minSdk 24 (Android 7.0).
 
 ## Struktur proyek
 
 ```
-lib/
-  main.dart                     # entry point + loading model
-  models/
-    food_prediction.dart        # hasil inferensi (label, confidence, image)
-    meal.dart                   # model data MealDB
-  services/
-    image_preprocessor.dart     # decode + resize gambar -> buffer uint8 192x192x3
-    classifier_service.dart     # load model & jalankan inferensi via isolate
-    mealdb_service.dart         # panggil MealDB search API
-  screens/
-    home_screen.dart            # ambil/pilih/crop gambar (Kriteria 1)
-    result_screen.dart          # halaman prediksi (Kriteria 3)
-assets/
-  models/food_classifier.tflite # model TFLite (~20MB)
-  models/labels.txt             # 2024 label kelas (index sejajar output model)
-  images/satay.jpg              # sampel gambar makanan untuk uji manual
+app/src/main/
+  java/com/digdaya/resepku/
+    data/
+      Recipe.java            # model resep
+      RecipeDbHelper.java    # SQLiteOpenHelper: tabel `recipes` + CRUD
+      RecipeRepository.java  # menjalankan query & I/O di background thread
+      ImageStorage.java      # salin, kecilkan & putar (EXIF) foto ke files/images/
+      SeedData.java          # resep contoh untuk pertama kali dibuka
+      MealDbApi.java         # pencarian resep di TheMealDB (HttpURLConnection + org.json)
+    ui/
+      MainActivity.java       # grid resep + pencarian
+      RecipeAdapter.java      # adapter RecyclerView (Glide untuk gambar)
+      OnlineRecipeAdapter.java # daftar hasil TheMealDB
+      DetailActivity.java     # halaman resep
+      EditRecipeActivity.java # form tambah/ubah + kamera/galeri
+      InsetsHelper.java       # padding edge-to-edge (status bar, nav bar, keyboard)
+  assets/seed/                # foto untuk resep contoh
+  res/                        # layout XML, menu, drawable, strings (Bahasa Indonesia)
 ```
 
-## Cara menjalankan
+## Penyimpanan data
 
-1. **Install dependencies**:
-   ```bash
-   flutter pub get
-   ```
+- Database: `resepku.db`, tabel `recipes` (`_id`, `name`, `category`,
+  `description`, `ingredients`, `steps`, `image_path`, `created_at`).
+- Bahan dan langkah disimpan sebagai teks, satu item per baris.
+- Foto **tidak** disimpan sebagai BLOB. Setiap foto diperkecil (maks.
+  1280 px), disimpan sebagai JPEG di penyimpanan internal aplikasi
+  (`files/images/`), dan path-nya dicatat di kolom `image_path`.
 
-2. **Jalankan aplikasi**:
-   ```bash
-   flutter run
-   ```
+## Kredit gambar
 
-   Gunakan `assets/images/satay.jpg` untuk uji cepat lewat opsi "Galeri".
-
-## Tentang model ML
-
-Model diunduh dari Kaggle Models:
-`google/aiy/tfLite/vision-classifier-food-v1`
-(MobileNetV1 terkuantisasi, dilatih untuk mengenali 2023 jenis makanan +
-1 kelas `__background__`).
-
-- Input: `uint8 [1, 192, 192, 3]` — piksel RGB mentah 0–255, tanpa
-  normalisasi tambahan (sudah termasuk dalam kuantisasi model).
-- Output: `uint8 [1, 2024]` — didekuantisasi dengan `nilai / 256.0` untuk
-  mendapatkan confidence score per kelas.
-- `assets/models/labels.txt` berisi 2024 label yang urutannya sejajar
-  (1:1) dengan index output model.
-
-Label hasil inferensi sesekali berupa nama masakan yang sangat spesifik/
-regional (mis. "Bazin", "Chaudin") yang mungkin tidak memiliki resep di
-MealDB — pada kasus ini halaman prediksi tetap menampilkan hasil deteksi
-& confidence, hanya bagian referensi resep yang menampilkan pesan "tidak
-ditemukan".
-
-## Catatan konfigurasi Android
-
-`targetSdk` di `android/app/build.gradle.kts` sengaja dikunci ke 34 (bukan
-ikut default `flutter.targetSdkVersion`). Android 15+ mewajibkan mode
-edge-to-edge yang belum didukung toolbar `UCropActivity` bawaan
-`image_cropper`, sehingga tombol konfirmasi crop tertutup status bar kalau
-target SDK dinaikkan lagi.
-
-## Target kriteria penilaian
-
-Proyek ini ditulis untuk memenuhi level **Skilled (3 pts)** pada ketiga
-kriteria submission:
-
-- **Kriteria 1**: `image_picker` (kamera & galeri) + `image_cropper`.
-- **Kriteria 2**: `tflite_flutter` dengan `IsolateInterpreter` (background
-  isolate untuk inferensi) + `compute()` (isolate untuk preprocessing).
-- **Kriteria 3**: halaman detail (foto, nama, confidence) + integrasi
-  MealDB API (nama, foto, bahan+takaran, instruksi).
-
-Fitur level **Advanced** yang **belum** diimplementasikan (butuh
-kredensial/akun milik Anda sendiri untuk diaktifkan):
-
-- Camera live-feed classification (butuh package `camera` + stream
-  processing tambahan).
-- Firebase ML model hosting — butuh project Firebase Anda sendiri
-  (`google-services.json` / `GoogleService-Info.plist`).
-- Info nutrisi via Gemini API — butuh Gemini API key Anda sendiri.
-  Untuk menambahkannya: buat `services/gemini_service.dart` yang memanggil
-  Gemini `generateContent` dengan prompt meminta estimasi kalori/karbo/
-  lemak/serat/protein dalam format JSON untuk `prediction.label`, lalu
-  render hasilnya sebagai kartu tambahan di `result_screen.dart`. Simpan
-  API key lewat `--dart-define=GEMINI_API_KEY=...` saat build, jangan
-  di-hardcode di source.
+Foto resep contoh selain sate diambil dari [TheMealDB](https://www.themealdb.com).

@@ -1,0 +1,4 @@
+<resources>
+    <dimen name="detail_header_photo">300dp</dimen>
+    <dimen name="detail_header_plain">152dp</dimen>
+</resources>

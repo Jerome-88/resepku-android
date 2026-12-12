@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand_primary">#C2410C</color>
+    <color name="brand_on_primary">#FFFFFF</color>
+    <color name="brand_primary_container">#FFDBCC</color>
+    <color name="brand_on_primary_container">#3A0B00</color>
+    <color name="brand_secondary_container">#FCE7D6</color>
+    <color name="brand_on_secondary_container">#2C160A</color>
+    <color name="brand_background">#FFF8F5</color>
+    <color name="placeholder_bg">#F3E4DB</color>
+</resources>
