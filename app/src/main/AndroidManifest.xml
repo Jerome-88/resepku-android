@@ -7,6 +7,8 @@
         android:required="false" />
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Android 13+: izin menampilkan notifikasi "resep tersimpan". -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:allowBackup="true"
@@ -30,6 +32,12 @@
 
         <activity
             android:name=".ui.DetailActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.MainActivity" />
+
+        <!-- Layar dua fragment: daftar resep (atas) dan isi resep (bawah). -->
+        <activity
+            android:name=".ui.SplitViewActivity"
             android:exported="false"
             android:parentActivityName=".ui.MainActivity" />
 

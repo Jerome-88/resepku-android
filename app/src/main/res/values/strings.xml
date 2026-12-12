@@ -46,4 +46,14 @@
     <string name="online_ingredient_count">%1$d bahan</string>
     <string name="action_save_online">Simpan ke ResepKu</string>
     <string name="saved_online">Resep disimpan ke ResepKu</string>
+    <string name="notif_channel_name">Resep tersimpan</string>
+    <string name="notif_channel_description">Pemberitahuan saat resep berhasil disimpan</string>
+    <string name="notif_title_new">Resep baru tersimpan</string>
+    <string name="notif_title_updated">Resep diperbarui</string>
+    <string name="notif_text">%1$s sudah ada di ResepKu. Ketuk untuk melihat resepnya.</string>
+    <string name="action_split">Tampilan atas-bawah</string>
+    <string name="title_split">Resep Atas-Bawah</string>
+    <string name="split_pick">Pilih resep di daftar atas untuk melihat isinya di sini.</string>
+    <string name="split_open_full">Buka resep lengkap</string>
+    <string name="split_empty_list">Belum ada resep.</string>
 </resources>

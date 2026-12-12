@@ -6,12 +6,10 @@ import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.text.TextUtils;
-import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.LinearLayout;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -175,15 +173,7 @@ public class DetailActivity extends AppCompatActivity {
     }
 
     private void fillList(LinearLayout container, List<String> items, boolean numbered) {
-        container.removeAllViews();
-        LayoutInflater inflater = getLayoutInflater();
-        int layout = numbered ? R.layout.item_step : R.layout.item_ingredient;
-        for (int i = 0; i < items.size(); i++) {
-            View row = inflater.inflate(layout, container, false);
-            ((TextView) row.findViewById(R.id.text)).setText(items.get(i));
-            if (numbered) ((TextView) row.findViewById(R.id.number)).setText(String.valueOf(i + 1));
-            container.addView(row);
-        }
+        RecipeViews.fillList(getLayoutInflater(), container, items, numbered);
     }
 
     @Override
@@ -238,6 +228,7 @@ public class DetailActivity extends AppCompatActivity {
                 online = false;
                 invalidateOptionsMenu();
                 Toast.makeText(DetailActivity.this, R.string.saved_online, Toast.LENGTH_SHORT).show();
+                RecipeNotifications.showRecipeSaved(getApplicationContext(), id, recipe.getName(), true);
             }
 
             @Override
@@ -260,6 +251,7 @@ public class DetailActivity extends AppCompatActivity {
                             @Override
                             public void onSuccess(Void result) {
                                 Toast.makeText(getApplicationContext(), R.string.deleted, Toast.LENGTH_SHORT).show();
+                                RecipeNotifications.cancel(getApplicationContext(), recipe.getId());
                                 finish();
                             }
                         }))

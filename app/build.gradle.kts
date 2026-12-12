@@ -38,6 +38,7 @@ dependencies {
     implementation(libs.constraintlayout)
     implementation(libs.material)
     implementation(libs.recyclerview)
+    implementation(libs.fragment)
     implementation(libs.glide)
     implementation(libs.exifinterface)
     testImplementation(libs.junit)

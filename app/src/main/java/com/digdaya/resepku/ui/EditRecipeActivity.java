@@ -279,6 +279,7 @@ public class EditRecipeActivity extends AppCompatActivity {
                     repository.deleteImage(originalImagePath);
                 }
                 Toast.makeText(getApplicationContext(), R.string.saved, Toast.LENGTH_SHORT).show();
+                RecipeNotifications.showRecipeSaved(getApplicationContext(), id, recipe.getName(), recipeId == 0);
                 finish();
             }
 

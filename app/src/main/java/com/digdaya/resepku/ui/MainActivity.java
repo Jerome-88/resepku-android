@@ -10,6 +10,8 @@ import android.view.MenuItem;
 import android.view.View;
 
 import androidx.activity.EdgeToEdge;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SearchView;
 import androidx.recyclerview.widget.GridLayoutManager;
@@ -46,6 +48,10 @@ public class MainActivity extends AppCompatActivity {
     private String lastOnlineQuery;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
+    /** Izin notifikasi Android 13+. Kalau ditolak, aplikasi tetap jalan, hanya tanpa notifikasi. */
+    private final ActivityResultLauncher<String> notificationPermission =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
+            });
     private final Runnable onlineSearchTask = this::searchOnline;
 
     @Override
@@ -83,6 +89,10 @@ public class MainActivity extends AppCompatActivity {
 
         binding.fabAdd.setOnClickListener(v ->
                 startActivity(new Intent(this, EditRecipeActivity.class)));
+
+        if (savedInstanceState == null) {
+            RecipeNotifications.requestPermissionOnce(this, notificationPermission);
+        }
     }
 
     @Override
@@ -122,6 +132,15 @@ public class MainActivity extends AppCompatActivity {
             });
         }
         return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        if (item.getItemId() == R.id.action_split) {
+            startActivity(new Intent(this, SplitViewActivity.class));
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 
     private void loadRecipes() {

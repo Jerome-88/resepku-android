@@ -20,6 +20,12 @@ data disimpan secara lokal di SQLite.
   (Photo Picker, tanpa izin penyimpanan), lalu isi nama, kategori,
   deskripsi, bahan, dan langkah (satu per baris).
 - **Hapus resep**: data di database dan file fotonya ikut terhapus.
+- **Tampilan fragment atas-bawah**: dua fragment dalam satu layar. Daftar
+  resep di atas, isi resep yang dipilih di bawah. Dibuka lewat ikon di
+  toolbar beranda.
+- **Notifikasi**: muncul setiap resep disimpan. Kalau diketuk, langsung
+  membuka resepnya. Di Android 13+ aplikasi minta izin notifikasi saat
+  pertama dibuka.
 - **Resep contoh**: 6 resep otomatis dimasukkan saat aplikasi pertama kali
   dibuka.
 
@@ -71,3 +77,8 @@ app/src/main/
 ## Kredit gambar
 
 Foto resep contoh selain sate diambil dari [TheMealDB](https://www.themealdb.com).
+
+## Bahan presentasi
+
+Kerangka slide, bahan teknis, screenshot, checklist pengumpulan, dan catatan
+ujian ada di [docs/](docs/README.md).

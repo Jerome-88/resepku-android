@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Satu Activity dibagi dua fragment, atas dan bawah, masing-masing setengah layar
+    (layout_weight = 1). Fragment dipasang langsung lewat android:name.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:context=".ui.SplitViewActivity">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        app:title="@string/title_split" />
+
+    <!-- Fragment ATAS: daftar resep dari SQLite -->
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/top_container"
+        android:name="com.digdaya.resepku.ui.RecipeListFragment"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        tools:layout="@layout/fragment_recipe_list" />
+
+    <com.google.android.material.divider.MaterialDivider
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <!-- Fragment BAWAH: isi resep yang dipilih di fragment atas -->
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/bottom_container"
+        android:name="com.digdaya.resepku.ui.RecipePreviewFragment"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        tools:layout="@layout/fragment_recipe_preview" />
+
+</LinearLayout>
